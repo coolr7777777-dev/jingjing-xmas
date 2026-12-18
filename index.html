@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#040816" />
+    <meta
+      name="description"
+      content="晶晶专属 · 冬日星愿 3D 高定交互圣诞树 — 璀璨星钻幻化、记忆相框、八音盒圣诞乐章与漫天许愿烟花"
+    />
+    <meta property="og:title" content="晶晶专属 · 冬日星愿 3D 圣诞树" />
+    <meta
+      property="og:description"
+      content="致晶晶的冬日星河礼赞 · 点击开启 3D 璀璨交互圣诞树与专属礼盒"
+    />
+    <title>晶晶专属 · 冬日星愿 3D 圣诞树</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff3d6'/%3E%3Cstop offset='50%25' stop-color='%23e8be74'/%3E%3Cstop offset='100%25' stop-color='%23f4a9b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,2 38,24 62,32 38,40 32,62 26,40 2,32 26,24' fill='url(%23g)'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-BfUX_q6p.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CIS8EYBo.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="webgl-canvas" aria-label="晶晶专属 3D 圣诞树交互画布"></canvas>
+
+      <!-- 开场星光幕布（首帧就绪即柔和揭幕） -->
+      <div id="intro-veil" class="intro-veil">
+        <div class="intro-crest">
+          <div class="intro-star" aria-hidden="true">✦</div>
+          <p class="intro-sub">FOR JINGJING · WINTER WONDERLAND</p>
+          <h1 class="intro-title">晶晶专属 · 冬日星愿</h1>
+          <p class="intro-note">正在点亮一万六千颗冬夜星辰…</p>
+        </div>
+      </div>
+
+      <!-- 顶部主视觉皇冠字标 -->
+      <header id="hero-header" class="hero-header">
+        <div class="hero-title-wrap">
+          <h1 class="hero-display">MERRY CHRISTMAS</h1>
+          <div class="hero-dedication">
+            <span class="dedication-star" aria-hidden="true">✦</span>
+            <span class="dedication-name">晶晶专属</span>
+            <span class="dedication-dot" aria-hidden="true">·</span>
+            <span class="dedication-sub" id="theme-subtitle">冬日星愿华尔兹</span>
+            <span class="dedication-star" aria-hidden="true">✦</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 右上角轻盈工具组 -->
+      <div class="top-actions" id="top-actions">
+        <button id="btn-music" class="pill-btn is-active" type="button" title="开关圣诞八音盒乐章">
+          <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18V6l10-2v12" />
+            <circle cx="6.5" cy="18" r="2.5" />
+            <circle cx="16.5" cy="16" r="2.5" />
+          </svg>
+          <span id="music-label">八音盒</span>
+        </button>
+        <button id="btn-song" class="pill-btn pill-compact" type="button" title="切换八音盒曲目">
+          <span id="song-label">星愿颂</span>
+        </button>
+        <button id="btn-gesture" class="pill-btn" type="button" title="开启摄像头隔空手势魔法">
+          <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4M15 10V4.5a1.5 1.5 0 0 0-3 0V10M12 10V5.5a1.5 1.5 0 0 0-3 0V12l-1.8-1.6a1.5 1.5 0 0 0-2.1 2.1l4.3 4.8A6 6 0 0 0 13.8 19H15a5 5 0 0 0 5-5v-3a1.5 1.5 0 0 0-2 0Z" />
+          </svg>
+          <span id="gesture-label">手势</span>
+        </button>
+        <button id="btn-clean" class="pill-btn pill-compact" type="button" title="隐藏控制栏进入纯净观赏视角">
+          <span id="clean-label">纯净</span>
+        </button>
+      </div>
+
+      <!-- 首次交互轻提示 -->
+      <div id="orbit-hint" class="orbit-hint">
+        <span>拖拽旋转视角 · 双指缩放 · 轻点树上相框或树下专属礼盒</span>
+      </div>
+
+      <!-- 轻提示 Toast -->
+      <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+      <!-- 隔空手势灵识小窗（仅开启手势时显示） -->
+      <aside id="gesture-panel" class="gesture-panel is-hidden" aria-label="隔空手势识别预览">
+        <div class="gesture-cam-box">
+          <video id="gesture-video" playsinline muted></video>
+          <canvas id="gesture-canvas" width="240" height="180"></canvas>
+          <span id="gesture-badge" class="gesture-badge">等待手势…</span>
+        </div>
+        <div class="gesture-legend">
+          <span>张掌 · 星河</span>
+          <span>握拳 · 圣树</span>
+          <span>比耶 · 字阵</span>
+          <span>捏合 · 烟花</span>
+        </div>
+      </aside>
+
+      <!-- 底部高定悬浮玻璃控台 -->
+      <section id="control-dock" class="control-dock" aria-label="圣诞树形态与互动控制">
+        <!-- 星钻文字订制抽屉 -->
+        <div id="text-drawer" class="text-drawer is-hidden">
+          <div class="preset-chips" role="group" aria-label="快捷祝福语">
+            <button type="button" class="chip-btn is-selected" data-preset="晶晶 圣诞快乐">
+              晶晶 圣诞快乐
+            </button>
+            <button type="button" class="chip-btn" data-preset="晶晶专属">
+              晶晶专属
+            </button>
+            <button type="button" class="chip-btn" data-preset="平安喜乐 万事胜意">
+              平安喜乐
+            </button>
+            <button type="button" class="chip-btn" data-preset="MERRY CHRISTMAS">
+              MERRY CHRISTMAS
+            </button>
+          </div>
+          <form id="text-form" class="text-form">
+            <input
+              id="custom-text-input"
+              class="text-input"
+              type="text"
+              maxlength="22"
+              value="晶晶 圣诞快乐"
+              placeholder="输入想化作星钻的专属祝福…"
+              aria-label="自定义星钻祝福文字"
+            />
+            <button type="submit" class="apply-text-btn">凝结星钻</button>
+          </form>
+        </div>
+
+        <!-- 四大 3D 幻化形态切换 -->
+        <div class="mode-tabs" role="tablist" aria-label="3D 形态切换">
+          <button
+            type="button"
+            class="mode-tab is-active"
+            data-mode="tree"
+            role="tab"
+            aria-selected="true"
+          >
+            圣诞圣树
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            data-mode="galaxy"
+            role="tab"
+            aria-selected="false"
+          >
+            星河漫游
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            data-mode="text"
+            role="tab"
+            aria-selected="false"
+          >
+            星钻字阵
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            data-mode="heart"
+            role="tab"
+            aria-selected="false"
+          >
+            星愿心冠
+          </button>
+        </div>
+
+        <!-- 五大高定金线魔法按键 -->
+        <div class="action-row">
+          <button type="button" id="btn-gift" class="action-btn action-highlight">
+            <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="4" rx="1" />
+              <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+            </svg>
+            <span>专属贺卡</span>
+          </button>
+          <button type="button" id="btn-firework" class="action-btn">
+            <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+            <span>许愿烟花</span>
+          </button>
+          <button type="button" id="btn-theme" class="action-btn">
+            <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2" />
+            </svg>
+            <span id="theme-btn-text">鎏金丝绒</span>
+          </button>
+          <button type="button" id="btn-upload" class="action-btn">
+            <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+              <circle cx="12" cy="13" r="3.2" />
+            </svg>
+            <span>挂上照片</span>
+          </button>
+          <button type="button" id="btn-poster" class="action-btn">
+            <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+            <span>珍藏海报</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 纯净模式下的极简署名角标 -->
+      <div id="clean-watermark" class="clean-watermark is-hidden">
+        <span>✦ 晶晶专属 · 冬日星愿 ✦</span>
+        <button type="button" id="btn-exit-clean" class="exit-clean-btn">恢复控制栏</button>
+      </div>
+
+      <!-- 隐藏照片上传器 -->
+      <input
+        id="photo-file-input"
+        type="file"
+        accept="image/*"
+        multiple
+        class="sr-only"
+      />
+      <input
+        id="single-photo-input"
+        type="file"
+        accept="image/*"
+        class="sr-only"
+      />
+
+      <!-- 树上拍立得记忆相框放大观赏弹窗 -->
+      <div id="photo-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true">
+        <div class="polaroid-card">
+          <button type="button" id="close-photo-modal" class="modal-close" aria-label="关闭相框">
+            ✕
+          </button>
+          <div class="polaroid-image-frame">
+            <img id="polaroid-preview-img" alt="晶晶专属圣诞树记忆相框" />
+          </div>
+          <div class="polaroid-meta">
+            <p id="polaroid-caption" class="polaroid-caption">致晶晶 · 冬日星河皆为你闪烁</p>
+            <div class="polaroid-actions">
+              <span class="polaroid-tag">✦ 晶晶专属记忆相框</span>
+              <button type="button" id="replace-single-photo" class="gold-outline-btn">
+                换上新照片
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 晶晶专属圣诞烫金礼盒贺卡弹窗 -->
+      <div id="gift-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true">
+        <div class="greeting-card">
+          <button type="button" id="close-gift-modal" class="modal-close" aria-label="收起贺卡">
+            ✕
+          </button>
+          <div class="card-foil-border">
+            <div class="card-crest">✦ EXCLUSIVELY FOR JINGJING ✦</div>
+            <h2 class="card-title">致 晶晶的冬日星愿签</h2>
+            <div class="card-divider" aria-hidden="true">
+              <span></span><i>❖</i><span></span>
+            </div>
+            <p id="card-body-text" class="card-body" contenteditable="true" spellcheck="false">
+              愿这棵为你点亮的璀璨星树，把冬夜所有的温柔、浪漫与好运都装进你的岁末。愿晶晶岁岁常欢愉，年年皆胜意，眼底有星河，心中有暖阳。圣诞快乐，不止今夜，更是朝朝暮暮。
+            </p>
+            <div class="card-footer">
+              <div class="card-sign">
+                <span class="sign-hint">轻点上方祝词可自由改写寄语</span>
+                <strong class="sign-seal">晶晶专属 · 冬夜典藏</strong>
+              </div>
+              <button type="button" id="card-firework-btn" class="gold-solid-btn">
+                点亮漫天烟花
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
